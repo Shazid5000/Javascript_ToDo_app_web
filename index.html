@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern To-Do List</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f5f6fa;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 50px;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  .container {
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 400px;
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  .input-container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  #taskInput {
+    flex: 1;
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 16px;
+    outline: none;
+  }
+
+  #taskInput:focus {
+    border-color: #6c5ce7;
+  }
+
+  button {
+    padding: 12px 15px;
+    border: none;
+    border-radius: 10px;
+    background: #6c5ce7;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  button:hover {
+    background: #574fd6;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f1f2f6;
+    padding: 12px 15px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  li.completed {
+    text-decoration: line-through;
+    color: #aaa;
+    background: #e0e0e0;
+  }
+
+  li button {
+    background: #ff6b6b;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  li button:hover {
+    background: #ff4c4c;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Modern To-Do List</h2>
+  <div class="input-container">
+    <input type="text" id="taskInput" placeholder="Add a new task">
+    <button onclick="addTask()">Add</button>
+  </div>
+  <ul id="taskList"></ul>
+</div>
+
+<script>
+const taskInput = document.getElementById('taskInput');
+const taskList = document.getElementById('taskList');
+
+function loadTasks() {
+  const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+  taskList.innerHTML = '';
+  tasks.forEach((task, index) => {
+    const li = document.createElement('li');
+    li.textContent = task.text;
+    if(task.completed) li.classList.add('completed');
+
+    li.onclick = () => toggleComplete(index);
+    
+    const delBtn = document.createElement('button');
+    delBtn.textContent = 'Delete';
+    delBtn.onclick = (e) => { e.stopPropagation(); deleteTask(index); };
+
+    li.appendChild(delBtn);
+    taskList.appendChild(li);
+  });
+}
+
+function addTask() {
+  const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+  const text = taskInput.value.trim();
+  if(!text) return;
+  tasks.push({ text, completed: false });
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+  taskInput.value = '';
+  loadTasks();
+}
+
+function deleteTask(index) {
+  const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+  tasks.splice(index, 1);
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+  loadTasks();
+}
+
+function toggleComplete(index) {
+  const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+  tasks[index].completed = !tasks[index].completed;
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+  loadTasks();
+}
+
+window.onload = loadTasks;
+</script>
+
+</body>
+</html>
